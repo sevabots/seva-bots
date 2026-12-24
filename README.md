@@ -28,12 +28,13 @@ Website: **https://sevabots.com**
 
 ## Download
 
-Get the latest version from [Releases](https://github.com/gurpreetsingh5523-source/seva-bots/releases/latest).
+Get the latest version from [Releases](https://github.com/sevabots/seva-bots/releases/latest).
 
 | System | File |
 |---|---|
 | Mac with Apple Silicon (M1 or newer) | `SevaBots-<version>-arm64.dmg` |
-| Windows 10/11 | coming soon |
+| Windows 10/11 (64-bit) | `SevaBots-<version>-setup.exe` (SmartScreen: More info → Run anyway) |
+| Ubuntu / Debian (64-bit) | `SevaBots-<version>-amd64.deb` or `SevaBots-<version>-x86_64.AppImage` |
 
 ### Install on Mac
 
