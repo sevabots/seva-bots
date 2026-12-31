@@ -1,0 +1,39 @@
+---
+title: Google Gemini
+description: Run bots on Gemini with your Google account.
+---
+
+Any Google account can run bots on Gemini, free up to a limit. Google AI Pro and Google AI Ultra give you more. MausBot does this through Google’s own command-line app, Antigravity, so the entry is called **Google Gemini (Antigravity)**.
+
+## Connect your Google account
+
+<Steps>
+<Step>
+Open **Settings** → **AI** and press **Set up** next to **Google Gemini (Antigravity)**. It may be under **More providers**.
+</Step>
+<Step>
+Press **Install Google Antigravity CLI**. If you installed it yourself before, MausBot uses yours and skips this.
+</Step>
+<Step>
+Press **Sign in with Google**. It can take up to 90 seconds before your browser opens.
+</Step>
+<Step>
+Sign in, and copy the code Google shows you. Paste it into MausBot and press **Send code**.
+</Step>
+</Steps>
+
+Your Gemini models now appear in the model menu of every chat. If the list is empty, press **Check again** in it.
+
+<Prompt to="Scout" face="scout">Find three pottery studios within an hour of the Old Mill that run weekend classes. What do they charge, and how many people do they take?</Prompt>
+
+The steps are the same on MausBot Cloud and on your own server. [Approvals](/docs/bots/approvals) work as they do with Claude, including **Auto-accept edits**.
+
+## Use two Google accounts
+
+Next to **Google Gemini (Antigravity)**, press **Manage**, then **Add Google account**, and sign in with the other one. You choose the account for each bot. When one reaches its limit, MausBot doesn’t move the bot to the other.
+
+## If something is off
+
+- You use Gemini CLI: Google moved personal accounts from it to Antigravity on 18 June 2026. Only company licenses still work there.
+- It says your Antigravity CLI is too old: update it, or press **Install MausBot’s copy**. MausBot keeps its own copy up to date.
+- You’d rather pay for what you use: set up **Google AI Studio** with an API key instead.

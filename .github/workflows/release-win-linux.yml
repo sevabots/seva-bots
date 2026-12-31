@@ -1,0 +1,173 @@
+# Build and smoke-test Windows (x64) and Ubuntu Linux (x64) installers for Seva Bots.
+# Produces verified workflow artifacts ready to attach to the matching GitHub release.
+name: Build Windows & Linux
+
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: "Commit, tag, or branch to build (e.g. source/v0.1.223)"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    name: Windows x64 (NSIS + ZIP)
+    runs-on: windows-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.ref }}
+          persist-credentials: false
+      - uses: pnpm/action-setup@ff378ebe6b225b0680b81c1ad4498ae0d1d3a5e3 # v6.0.10
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Clean previous build outputs
+        shell: bash
+        run: rm -rf dist dist-server release
+      - run: pnpm package:win
+      - name: Verify packaged Windows tree
+        shell: bash
+        run: |
+          set -euo pipefail
+          res=release/win-unpacked/resources
+          test -f "$res/server/index.js"
+          test -f "$res/server/desktop-entry.mjs"
+          test -f "$res/ui/index.html"
+          test -f "$res/skydive/skydive_mcp.py"
+          test -f "$res/cloudflared/cloudflared.exe"
+          test -f "$res/app-update.yml"
+          grep -Eq '^repo: seva-bots$' "$res/app-update.yml"
+          exe=release/win-unpacked/SevaBots.exe
+          test -f "$exe"
+          for entry in boot.mjs main-compile-cache.mjs main.mjs; do
+            ELECTRON_RUN_AS_NODE=1 "$exe" --check "$res/app.asar/electron/$entry"
+          done
+      - name: Smoke-test packaged server health
+        shell: bash
+        run: |
+          set -euo pipefail
+          res=release/win-unpacked/resources
+          HOME="$RUNNER_TEMP/seva-smoke" USERPROFILE="$RUNNER_TEMP/seva-smoke" \
+            OMB_PORT=21987 node "$res/server/index.js" > "$RUNNER_TEMP/server.log" 2>&1 &
+          pid=$!
+          for _ in $(seq 1 90); do
+            if curl -fsS --max-time 2 http://127.0.0.1:21987/api/health >/dev/null 2>&1; then
+              echo "packaged Windows server answered /api/health ✓"
+              kill $pid 2>/dev/null || true
+              exit 0
+            fi
+            kill -0 $pid 2>/dev/null || break
+            sleep 1
+          done
+          echo "::error::packaged Windows server never served /api/health"
+          cat "$RUNNER_TEMP/server.log" || true
+          kill $pid 2>/dev/null || true
+          exit 1
+      - name: Checksums and report
+        shell: bash
+        run: |
+          set -euo pipefail
+          ls -lh release/*.exe release/*.zip release/*.yml 2>/dev/null || true
+          (cd release && sha256sum SevaBots-*-setup.exe SevaBots-*-x64.zip > SHA256SUMS-win-x64.txt && cat SHA256SUMS-win-x64.txt)
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: sevabots-windows-x64
+          path: |
+            release/SevaBots-*-setup.exe
+            release/SevaBots-*-x64.zip
+            release/latest.yml
+            release/SHA256SUMS-win-x64.txt
+          if-no-files-found: error
+          retention-days: 14
+
+  linux:
+    name: Linux x64 (DEB + AppImage + RPM)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.ref }}
+          persist-credentials: false
+      - uses: pnpm/action-setup@ff378ebe6b225b0680b81c1ad4498ae0d1d3a5e3 # v6.0.10
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: 24
+          cache: pnpm
+      - name: Install Linux packaging deps
+        run: >-
+          sudo apt-get update && sudo apt-get install -y
+          at-spi2-core cpio dbus-x11 desktop-file-utils libxi6 libxkbcommon0 openbox rpm squashfs-tools x11-utils xdotool xvfb
+      - run: pnpm install --frozen-lockfile
+      - name: Clean generated output
+        run: rm -rf dist dist-server release
+      - name: Stage Linux CUA runtime
+        run: pnpm build:cua:linux
+      - name: Package Linux DEB, AppImage and RPM
+        run: pnpm package:linux:offline
+      - name: Verify packaged Linux tree & DEB contents
+        shell: bash
+        run: |
+          set -euo pipefail
+          res=release/linux-unpacked/resources
+          test -f "$res/server/index.js"
+          test -f "$res/server/desktop-entry.mjs"
+          test -f "$res/ui/index.html"
+          test -f "$res/skydive/skydive_mcp.py"
+          test -f "$res/app-update.yml"
+          grep -Eq '^repo: seva-bots$' "$res/app-update.yml"
+          deb=(release/SevaBots-*-amd64.deb)
+          appimage=(release/SevaBots-*-x86_64.AppImage)
+          rpm=(release/SevaBots-*-x86_64.rpm)
+          test -f "${deb[0]}"
+          test -f "${appimage[0]}"
+          test -f "${rpm[0]}"
+          chmod 0755 "${appimage[0]}"
+          mkdir -p /tmp/deb-check
+          dpkg-deb -x "${deb[0]}" /tmp/deb-check
+          test -f /tmp/deb-check/opt/SevaBots/resources/server/index.js
+          test -f /tmp/deb-check/opt/SevaBots/resources/skydive/skydive_mcp.py
+      - name: Smoke-test packaged Linux server health
+        shell: bash
+        run: |
+          set -euo pipefail
+          res=release/linux-unpacked/resources
+          HOME="$RUNNER_TEMP/seva-smoke-linux" \
+            OMB_PORT=21988 node "$res/server/index.js" > "$RUNNER_TEMP/server.log" 2>&1 &
+          pid=$!
+          for _ in $(seq 1 90); do
+            if curl -fsS --max-time 2 http://127.0.0.1:21988/api/health >/dev/null 2>&1; then
+              echo "packaged Linux server answered /api/health ✓"
+              kill $pid 2>/dev/null || true
+              exit 0
+            fi
+            kill -0 $pid 2>/dev/null || break
+            sleep 1
+          done
+          echo "::error::packaged Linux server never served /api/health"
+          cat "$RUNNER_TEMP/server.log" || true
+          kill $pid 2>/dev/null || true
+          exit 1
+      - name: Checksums and report
+        shell: bash
+        run: |
+          set -euo pipefail
+          (cd release && sha256sum SevaBots-*-amd64.deb SevaBots-*-x86_64.AppImage SevaBots-*-x86_64.rpm > SHA256SUMS-ubuntu-x64.txt && cat SHA256SUMS-ubuntu-x64.txt)
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: sevabots-linux-x64
+          path: |
+            release/SevaBots-*-amd64.deb
+            release/SevaBots-*-x86_64.AppImage
+            release/SevaBots-*-x86_64.rpm
+            release/SHA256SUMS-ubuntu-x64.txt
+          if-no-files-found: error
+          retention-days: 14

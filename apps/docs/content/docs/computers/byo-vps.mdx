@@ -1,0 +1,100 @@
+---
+title: Desktops on your own server
+description: Run bot desktops on a server you rent.
+---
+
+If you already have a Linux server, your bots can have their desktops there. MausBot connects over SSH, opens no ports, and never keeps your key. You pay only for the server.
+
+The bots themselves stay on your computer, and stop when it’s off. To move them to the server too, [host MausBot yourself](/docs/self-hosting).
+
+## What you need
+
+- A Linux server, x86_64 or arm64, with Docker running.
+- 4 GB of memory and 2 processor cores for each bot’s desktop. You can change both.
+- A way to sign in with an SSH key, as a user in the server’s `docker` group.
+- The `docker` command on your own computer:
+
+<Tabs items={['Mac', 'Windows', 'Linux']}>
+<Tab value="Mac">
+
+```bash
+brew install docker
+```
+
+</Tab>
+<Tab value="Windows">
+
+```powershell
+winget install -e --id Docker.DockerCLI
+```
+
+</Tab>
+<Tab value="Linux">
+From Docker’s own apt repository:
+
+```bash
+sudo apt install docker-ce-cli
+```
+
+</Tab>
+</Tabs>
+
+<Callout type="warn" title="Use a server with nothing else on it">
+A user in the `docker` group can do anything on that server, and so can anyone who has the key. Let only SSH through its firewall.
+</Callout>
+
+## Connect the server
+
+<Steps>
+<Step>
+Give the server a short name in `~/.ssh/config` on your computer:
+
+```text
+Host my-vps
+  HostName 203.0.113.7
+  User maus
+  IdentityFile ~/.ssh/id_ed25519
+```
+</Step>
+<Step>
+Connect once by hand and accept the server’s key. MausBot never accepts one for you. Then check that Docker answers:
+
+```bash
+ssh my-vps true
+docker -H ssh://my-vps info
+```
+</Step>
+<Step>
+Open **Settings** → **AI** → **Other services** → **Computers and browser**. Under **Your own server (SSH)**, type `my-vps` and press **Save**.
+
+<Shot name="add-server" alt="Your own server (SSH), with my-vps typed in its box and the Save button beside it" />
+</Step>
+<Step>
+In the bot’s settings, open **Where Vera works** and choose **Cloud desktop**. Under **Cloud backend**, choose **Self-hosted VPS**.
+</Step>
+<Step>
+Click the monitor icon at the top of the chat and press **Prepare the desktop on your VPS**. The first time takes several minutes.
+</Step>
+</Steps>
+
+## Good to know
+
+- Putting a desktop to sleep keeps its files. Removing or replacing it erases them.
+- With more than one server, add each under **Named servers**. Each bot can then pick one.
+- To move a bot to another server, remove its desktop from the old one first.
+- A bot on **Let it choose** uses a desktop that is already running. **Start VPS automatically** also lets it start one.
+- A computer on your Tailscale network works too. Use its Tailscale name as the `HostName`.
+- Bots in MausBot Cloud can’t use your server. They have [cloud desktops](/docs/computers/cloud-desktop) of their own.
+
+<Accordions>
+<Accordion title="A server that pauses when idle">
+
+If your provider pauses the server, MausBot can wake it on a Mac or Linux. Save an executable script as `~/.openmausbot/ssh/wake`. MausBot runs it with the server’s name when it can’t connect, and waits up to two minutes.
+
+```sh
+#!/bin/sh
+my-provider resume "$1" && my-provider wait-ready "$1"
+```
+
+</Accordion>
+</Accordions>

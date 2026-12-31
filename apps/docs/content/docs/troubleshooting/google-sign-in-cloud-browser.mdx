@@ -1,0 +1,50 @@
+---
+title: Google sign-in in a cloud browser
+description: What to do when Google asks for your passkey, or says the browser may not be secure.
+---
+
+Google or Microsoft wants your passkey. It lives on your own phone or computer, where a bot’s browser can’t reach it, so this step can’t finish. Nothing is wrong with your account, and trying again won’t help. One of these will.
+
+## Connect the app instead
+
+For email, calendar and files, a bot doesn’t need the website. Open **Apps** and connect Gmail, Google Calendar or Google Drive. For Microsoft, connect Outlook or OneDrive. Then tell the bot:
+
+<Prompt to="Postie" face="inbox">Gmail is connected now. Use that, not the browser.</Prompt>
+
+This is the best way: you sign in once, in your own browser, and the passkey works there.
+
+## Use your password and a code
+
+<Steps>
+<Step>
+Press **Take over** on the card in the chat, or **Take control** in the bot’s browser.
+</Step>
+<Step>
+On the page, choose “Try another way”, then “Enter your password”. Microsoft calls it “Other ways to sign in”.
+</Step>
+<Step>
+Type your password, then a code from your authenticator app, a text message or your backup codes.
+</Step>
+<Step>
+Press **I’m done**. The bot goes on.
+</Step>
+</Steps>
+
+If the page stops responding, choose **Restart browser…** in the browser’s menu and start again. If your account has no password, add one in your Google Account first.
+
+To let the bot do this by itself next time, [save the login with its setup key](/docs/security/passwords#get-past-codes).
+
+## Use the browser on your own computer
+
+Your passkey works there, and so does Google’s sign-in.
+
+- If the bot is on this computer, [let it use your own Chrome](/docs/computers/browser#let-a-bot-use-your-own-chrome).
+- If the bot is on MausBot Cloud, keep [MausBot open on your computer](/docs/cloud/this-computer) and ask it:
+
+<Prompt>Sign in to Google in the browser on my computer. I’ll approve the passkey there.</Prompt>
+
+## “This browser or app may not be secure”
+
+Google shows this when a program controls the browser. A password or a code won’t change its mind. Connect the app, or use the browser on your own computer.
+
+On another site’s “Sign in with Google” button, choose that site’s other way to sign in, such as an email and a password.

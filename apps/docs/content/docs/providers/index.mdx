@@ -1,0 +1,66 @@
+---
+title: Choose an AI
+description: Use the Claude, ChatGPT or Grok plan you have, an API key, or a local model.
+---
+
+Your bots think with an AI you bring. If you already pay for one, start with that. Each bot can use a different one, and you can change it any time.
+
+| You have | Choose | What it costs |
+|---|---|---|
+| A Claude plan | **Claude** | Nothing extra. It counts toward your plan’s limits. |
+| A ChatGPT plan | **ChatGPT** | The same |
+| A Grok Build or SuperGrok plan | [**Grok Build** or **Grok (SuperGrok)**](/docs/providers/grok-build) | The same |
+| A Google account | [**Google Gemini**](/docs/providers/antigravity) | Free up to a limit, more with Google AI Pro or Ultra |
+| An API key | The company’s name, such as **OpenAI** | You pay the company for what you use |
+| None of these | **OpenCode** | Free. Its free models need no account. |
+| A strong computer, and work that must stay on it | [**Ollama** or **LM Studio**](#run-a-model-on-your-own-computer) | Free |
+
+## Connect it
+
+<Steps>
+<Step>
+Open **Settings** → **AI**. If MausBot found your AI on this computer, it says **Ready** and you’re done.
+</Step>
+<Step>
+Otherwise press **Sign in** or **Set up** next to it, and follow the window. **More providers** has the rest.
+</Step>
+</Steps>
+
+<Shot name="ai-settings" alt="Settings, AI: Claude and ChatGPT are ready, with more AIs to set up below them" />
+
+## Pick a model
+
+Click the model’s name at the top of a chat. What you pick there counts for this conversation. To change it everywhere, open the bot’s settings and choose **Model**.
+
+<Shot name="model-picker" alt="The model menu at the top of a chat: the AI, the model, and how much it thinks" />
+
+**Thinking** sets how long the AI works on an answer before it replies. **Auto** picks for each message and suits almost everything. Higher levels are slower and use more of your plan.
+
+You can also leave it to MausBot:
+
+<Prompt to="MausBot" face="mausbot">Put Sigma on my ChatGPT plan. Keep everyone else on Claude.</Prompt>
+
+## Keep working when you reach a limit
+
+In the bot’s settings, open **Model** and choose one under **Backup AIs**. When the main AI reaches its limit, the backup takes over in that conversation. It hands back once the limit resets. Pick another company’s AI: two models on one plan share one limit.
+
+## Use two accounts of one AI
+
+You can connect a work plan and a personal one. Next to Claude, ChatGPT or Google Gemini, press **Manage** and add the second account. Then choose the account in each bot’s model. MausBot doesn’t move between accounts of the same AI by itself.
+
+## Run a model on your own computer
+
+Start Ollama or LM Studio and open the model menu again. AIs that can run your models, such as OpenCode, list them under **Local models**. With a model marked **No tools**, a bot can only talk. [Other model providers](/docs/providers/model-providers) has more, such as a model on another computer.
+
+## Every AI you can use
+
+| How you connect | AIs |
+|---|---|
+| Your plan or account | Claude, Claude on Amazon Bedrock, ChatGPT, Grok Build, Grok (SuperGrok), Google Gemini, GitHub Copilot, Kimi, MiniMax Code, Mistral (Vibe), Muse Code, Qoder, Kiro, Devin, Droid, Command Code, Cline |
+| An API key | Claude (API key), OpenAI, xAI, Google AI Studio, Mistral, MiniMax, DeepSeek Harness, Meta Muse, Cerebras, Groq, Greenference, ModelGo (a sponsor) |
+| One account, many companies’ models | OpenCode, OpenRouter |
+| Your own computer | Ollama, LM Studio |
+| A command-line agent you already use | Hermes, Qwen, pi, OMP, Gemini CLI (company licenses only) |
+| Something else | [Any address that works like OpenAI’s or Anthropic’s](/docs/providers/model-providers), or [any agent that speaks ACP](/docs/developers/custom-ai) |
+
+Your plan stays between you and the company that sells it. On a Team Cloud, a personal Claude plan runs only that person’s own chats, so the team needs an API key.

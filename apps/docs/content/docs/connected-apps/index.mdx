@@ -1,0 +1,99 @@
+---
+title: Connect your apps
+description: Let bots read and act in Gmail, Calendar, Notion, GitHub and more.
+---
+
+Connect an app once, and your bots can work in it: read your email, add an event to your calendar, update a page in Notion. You sign in on the app’s own page, so no bot ever sees your password.
+
+On a team, Apps looks different: [Apps for your team](/docs/teams/apps).
+
+## Connect an app
+
+<Steps>
+<Step>
+Choose **Connect apps** at the bottom left. Once something is connected, the button reads **Apps**.
+</Step>
+<Step>
+Find the app and press **Connect**. Give the account a label, such as “studio”, and press **Continue**.
+</Step>
+<Step>
+Sign in on the page that opens in your browser. Back in MausBot, the app has a check mark.
+</Step>
+</Steps>
+
+<Shot name="connect-apps" alt="The Apps window with Gmail, Google Calendar and Notion connected, and the bots that use each one" />
+
+Now ask for something that needs it:
+
+<Prompt to="Postie" face="inbox">Did Tom at the Old Mill confirm 14 March? If he did, put the workshop in my calendar from 10 to 4, with his address.</Prompt>
+
+If a bot needs an app you haven’t connected, it asks for it in the chat.
+
+## Choose which bots may use it
+
+At first, every bot can use a new app. Press **Change** under the app to pick the bots. Or open one bot’s settings and choose **Apps it can use**.
+
+<Shot name="app-access" alt="Apps it can use, for Postie: Gmail and Google Calendar are on, Notion is off" />
+
+A bot’s settings have two more limits, under **More in Advanced mode**:
+
+- **Sending on your behalf** can show you [each email or post before it goes out](/docs/bots/approvals#check-before-anything-is-sent).
+- **Limit this bot to specific apps** sets each app to **Off**, **Read** or **Read & write**, and which of its accounts the bot may use.
+
+## Use two accounts of one app
+
+Press **Add account** on the app and give the second one its own label. Then name it when you ask:
+
+<Prompt to="Postie" face="inbox">Check both Gmail accounts, studio and home. List what needs a reply today, and say which account each one is in.</Prompt>
+
+## Disconnect an app
+
+Press **Disconnect** next to the account. Other accounts of the same app stay connected. If an app shows **Reconnect**, its sign-in ran out: press it and sign in again.
+
+## What you need
+
+In the desktop app and on [MausBot Cloud](/docs/cloud), connecting is included. On your own server, you connect through [your own Composio account](/docs/self-hosting#connected-apps). Composio is the service that holds these sign-ins. They never appear in a chat.
+
+## Apps with a card of their own
+
+These connect in their own way. Open the card in **Apps** and follow it.
+
+| App | What bots do with it | What you need |
+|---|---|---|
+| **Telegram** | Answer you in Telegram | A Telegram bot, made in a minute |
+| **X (Twitter)** | Search and read posts | Nothing on a paid Cloud plan, else a key from [treg.to](https://treg.to) |
+| **Email** | Read and send mail on any mail host | Your address and mailbox password |
+| **iCloud Calendar** | Read, add and change events | An app-specific password from Apple |
+| Postiz | Schedule and publish social posts | A Postiz account |
+| **GitHub sign-in** | Push code, open pull requests | [Your GitHub account](/docs/connected-apps/github-sign-in) |
+| Google | Work in Gmail, Drive and more | [Your own Google Cloud client](/docs/connected-apps/google) |
+| AdPlug Ads | Report on ads and change them | [An AdPlug account](/docs/connected-apps/adplug) |
+
+**Apps** also has cards for phone calls and texts, inboxes for bots, payments, and video. If your tool isn’t there but has an MCP server, [add that](/docs/connected-apps/mcp).
+
+<Accordions>
+<Accordion title="Set up Telegram">
+
+1. On the **Telegram** card, press **Connect**, then **Open BotFather**.
+2. Send BotFather `/newbot`. Paste the token it gives you into **Bot token** and press **Continue**.
+3. Open your new bot in Telegram and tap Start. Type the six-digit code it sends into MausBot within 10 minutes.
+
+Link only your own account: whoever holds it can ask MausBot to act as you. **Link a group** lets you ask from a group. Everyone there sees the answers.
+
+</Accordion>
+<Accordion title="Xero, Buffer, and posting to X">
+
+These need a sign-in app of your own, registered with the service, and your own Composio project.
+
+1. In the Composio project, create an auth config with the client ID and secret of your sign-in app.
+2. Save the project’s key in **Settings** → **AI** → **Other services** → **Composio key**.
+3. Connect the app in **Apps**.
+
+Your key replaces the included connections, so connect your other apps again. Remove the key to go back.
+
+</Accordion>
+</Accordions>
+
+## If an app doesn’t show up
+
+Press **Refresh connection status** at the top of **Apps**. If the app is connected but a bot can’t use it, send a new message that names the app and the account.
