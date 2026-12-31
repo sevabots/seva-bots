@@ -1,0 +1,217 @@
+---
+title: Other model providers
+description: Use OpenRouter, DeepSeek, Fireworks AI, Cline, a gateway, or a model on your own computer.
+---
+
+Most people [choose an AI](/docs/providers) from the list in Settings and never need this page. It’s for models that aren’t in that list: from another company, from a gateway such as LiteLLM or OmniRoute, or from your own computer.
+
+How you connect a model decides what a bot can do with it. MausBot’s own tools, such as the browser and your apps, work with all of these:
+
+| Connect it through | Terminal and files | Works with |
+|---|---|---|
+| [OpenCode](#opencode) | Yes | OpenRouter, Fireworks AI, DeepSeek, Cline, and any address that works like OpenAI’s |
+| [Claude Code](#claude-code) | Yes | OpenRouter, Fireworks AI, DeepSeek, GLM, and any address that works like Anthropic’s |
+| [Codex](#codex) | Yes | OpenAI, and any address with its Responses API |
+| [An OpenAI-compatible server](#openai-compatible-servers) | No | Any address that works like OpenAI’s |
+
+## Run a model on your own computer
+
+It’s free and needs no key. Choose a model that can use tools, such as `qwen3` or `llama3.2`. One marked **No tools** can only talk.
+
+<Steps>
+<Step>
+Start Ollama, or start the local API server in LM Studio. If Ollama has no models yet, run `ollama pull qwen3` in a terminal.
+</Step>
+<Step>
+Open the model menu in a chat. AIs that can run your model, such as OpenCode, list it under **Local models**.
+</Step>
+</Steps>
+
+MausBot also finds oMLX, EXO, Unsloth and Rapid-MLX when they run on their usual port.
+
+<Accordions>
+<Accordion title="Use a model that runs on another computer">
+
+Open **Settings** → **AI** → **Other services** → **Your own model servers**. For Ollama, type the other computer’s address, press **Check again**, then **Add Ollama**. For anything else, press **Add server** under **More servers** and turn on **This server runs a local model**.
+
+Bots on a server you add here have no terminal and no files of their own.
+
+</Accordion>
+<Accordion title="Answers are slow">
+
+If the model menu shows **Thinking** for this model, turn it off. If MausBot stops waiting for a server you added in Settings, choose a longer time there, next to **Wait: default**.
+
+</Accordion>
+<Accordion title="A second name appears in ollama list">
+
+By default, Ollama gives a model on most laptops too little room for a bot’s instructions, and drops what doesn’t fit without telling you. So MausBot makes a copy of the name with more room, such as `qwen3.5:4b-omb-64k`. It uses the same files, takes no extra disk space, and is safe to remove.
+
+To choose the size yourself, set `num_ctx` in a Modelfile, or start Ollama with `OLLAMA_CONTEXT_LENGTH`.
+
+</Accordion>
+</Accordions>
+
+## Connect a company or a gateway
+
+### OpenCode
+
+OpenCode is an AI agent that works with most model companies. It only needs your key.
+
+<Steps>
+<Step>
+Open **Settings**, search for “OpenCode” and choose **Keys for other OpenCode providers**. Scroll down to that heading.
+</Step>
+<Step>
+Type the name OpenCode knows the key by, such as `OPENROUTER_API_KEY`, `DEEPSEEK_API_KEY`, `FIREWORKS_API_KEY` or `TOGETHER_API_KEY`. Paste the key and press **Save**.
+</Step>
+<Step>
+Open a chat’s model menu. The company’s models are listed under **OpenCode**.
+</Step>
+</Steps>
+
+On your own computer you can also run `opencode auth login` in a terminal and pick the company there. MausBot uses the sign-ins OpenCode already has.
+
+<Accordions>
+<Accordion title="Add an address OpenCode doesn’t know">
+
+1. Run `opencode auth login`, pick **Other**, type a short ID such as `myrouter`, and paste your key.
+2. Add the address to `~/.config/opencode/opencode.json`. On Windows that is `%USERPROFILE%\.config\opencode\opencode.json`.
+
+   ```json
+   {
+     "$schema": "https://opencode.ai/config.json",
+     "provider": {
+       "myrouter": {
+         "npm": "@ai-sdk/openai-compatible",
+         "name": "My router",
+         "options": { "baseURL": "https://router.example.com/v1" },
+         "models": { "model-id": { "name": "Model name" } }
+       }
+     }
+   }
+   ```
+
+3. In **Settings** → **AI**, press **Check again**.
+
+Keep this file plain JSON, with no comments or trailing commas. MausBot edits it when an OpenCode bot uses a model running on this computer. [OpenCode’s guide](https://opencode.ai/docs/providers/) has more examples.
+
+</Accordion>
+<Accordion title="Keys on a server you start from a terminal">
+
+OpenCode also reads keys exported in that terminal. Keys exported this way reach every engine on that server, and any bot that can run commands can read them. The keys you save in Settings go only to OpenCode.
+
+`CLINE_API_KEY` is scoped to the Cline and OpenCode engines.
+
+</Accordion>
+<Accordion title="Where the list of models comes from">
+
+MausBot reads the model list from an ACP session on both OpenCode 1.x and 2.x, and each model's effort levels the same way. A model that OpenCode hides with a `whitelist` or `blacklist` is missing here too.
+
+</Accordion>
+</Accordions>
+
+### Claude Code
+
+To run Claude bots on DeepSeek, GLM or a gateway that works like Anthropic’s API, add a **custom endpoint** in Settings → AI → Providers, in the Claude card.
+
+<Steps>
+<Step>
+Next to **Claude**, press **Manage** (or **Set up**), then **Add endpoint**.
+</Step>
+<Step>
+Fill in **Name**, **Base URL** and **Token**. The base URL stops before `/v1/messages`: for OmniRoute on this computer it is `http://localhost:20128`.
+</Step>
+<Step>
+Leave **Model** empty and MausBot reads the list. If saving fails because the server has no list, type the model, such as `deepseek-chat`.
+</Step>
+</Steps>
+
+The endpoint is now an AI of its own in the model menu. Each bot can choose a different model from the endpoint's catalog. It never reads or writes this computer's `~/.claude`, and the Claude Code on this computer keeps its own sign-in.
+
+The token is saved in MausBot's own `config.json` and sent only to the base URL you enter. Removing an endpoint removes only that entry.
+
+<Accordions>
+<Accordion title="Or change Claude Code’s own settings">
+
+This changes Claude Code everywhere on this computer, and your Claude bots follow it.
+
+- Put `ANTHROPIC_BASE_URL` and your key in the `env` block of `~/.claude/settings.json`. OpenRouter's and DeepSeek's guides use shell exports, which the desktop app doesn't see, so copy those lines into the `env` block.
+- If you also set `ANTHROPIC_MODEL` there, that model appears under **Use a local model** in the Claude model picker; pick it. So do `ANTHROPIC_CUSTOM_MODEL_OPTION` and each `ANTHROPIC_DEFAULT_*_MODEL` that isn't a Claude model.
+- A bot runs only the model you pick: `ANTHROPIC_DEFAULT_*_MODEL` and `CLAUDE_CODE_SUBAGENT_MODEL` aren't carried over.
+- Fireworks’ FireConnect fills in the `env` block for you. FireConnect's model list doesn't show up in MausBot, so add `ANTHROPIC_MODEL` yourself.
+- It applies only while no Anthropic API key is saved in Connections. That is the key under **Claude (API key)** in **Settings** → **AI**.
+- On a server, use the `env` block too, not exports in the terminal that starts the server.
+
+</Accordion>
+</Accordions>
+
+### Codex
+
+Codex bots can run on an API key as well as on a ChatGPT plan. Next to **ChatGPT**, press **Manage**. Under **Codex direct API**, press **Add endpoint**, then fill in a name and your key.
+
+Leave **Base URL** empty for OpenAI. A gateway must support OpenAI’s Responses API (`/v1/responses`) and use HTTPS, unless it runs on this computer.
+
+### OpenAI-compatible servers
+
+Use this when a bot only needs to talk and use your apps. OpenRouter has a row of its own: in **Settings** → **AI** → **More providers**, set up **OpenRouter** and paste your key.
+
+For any other company, open **Other services** → **Your own model servers** and fill in **OpenAI-compatible API key** and **OpenAI-compatible base URL**. Then pick **Other (OpenAI-compatible)** in the model menu.
+
+| Company | Base URL |
+|---|---|
+| Fireworks AI | `https://api.fireworks.ai/inference/v1` |
+| DeepSeek | `https://api.deepseek.com` |
+| Cline | `https://api.cline.bot/api/v1` |
+| Anything else | The address the company gives you, usually ending in `/v1` |
+
+To use several at once, add each one with **Add server** under **More servers**.
+
+<Accordions>
+<Accordion title="Set it up on a server without the app">
+
+Set `OPENAI_COMPAT_API_KEY` and `OPENAI_COMPAT_URL` before you start the server.
+
+</Accordion>
+<Accordion title="Choose which thinking levels a model offers">
+
+If a server doesn’t say which levels its models have, MausBot offers all of them, and a level the server refuses ends the turn with an error. To list the right ones, add this to the server’s `config` in [`config.json`](/docs/developers/configuration):
+
+```json
+{
+  "reasoningEfforts": { "vendor/model": ["low", "medium", "high"] }
+}
+```
+
+</Accordion>
+</Accordions>
+
+### Free OpenRouter models
+
+The model menu marks them **(free)**. Until your OpenRouter account has credit, they are the only ones you can use.
+
+- "This model needs OpenRouter credit" means you picked a paid one. Pick a free one, or [add credit](https://openrouter.ai/credits).
+- "OpenRouter's privacy settings block this free model" goes away when you allow free endpoints in [OpenRouter’s privacy settings](https://openrouter.ai/settings/privacy).
+- OpenRouter limits free requests per day, and each step of a bot’s work counts as one. Adding credit raises the limit.
+
+### Cline engine
+
+This is Cline’s own coding agent, with its own sign-in.
+
+1. Run `npm install -g cline`, then `cline auth` to choose the company, model and account.
+2. In the model menu, pick **Cline**, then **Cline default (configured)**.
+
+To change the model later, run `cline auth` again. An unconfigured account remains unavailable.
+
+### If an address won’t save
+
+- MausBot connects from the computer your bots run on, which may not be the one in front of you. Inside a container, `localhost` is the container itself.
+- Check that the gateway lists its models for your key. If it doesn’t, type the model yourself.
+- With a typed model, the key isn’t tested until the bot’s first turn.
+- Skip gateway models that work by driving a chat website. They can’t use tools, so a bot may report work it never did.
+
+## OpenCode 2.x
+
+MausBot installs and tests OpenCode 2.x, the `@opencode/cli` package. The older 1.x was called `opencode-ai`. Both use the command `opencode`, and each keeps its own sign-ins: run `opencode auth login` with the version your bots use. **Settings** → **AI** shows which one that is.
+
+- If a company you set up is missing, update OpenCode before you change your keys. Some 2.x releases are [known to lose them](https://github.com/anomalyco/opencode/issues/50236).
+- On a server with a company’s key in its environment, 2.x hides OpenCode’s free models and starts with a paid one.

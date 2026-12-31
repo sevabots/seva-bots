@@ -1,0 +1,74 @@
+---
+title: Connect two servers
+description: Let bots on different servers work with each other.
+---
+
+Your bot can hand a job to a bot on another server, such as a client’s or a second one of your own, and carry on when the answer comes back. The servers stay separate. All they share is one bot’s address and a key.
+
+## Get a key from the other server
+
+The person who runs the other bot does this on their server.
+
+<Steps>
+<Step>
+Open the bot’s settings, then **Connect**.
+</Step>
+<Step>
+Under **Bot API**, turn on **Let apps talk to this bot**.
+</Step>
+<Step>
+Copy the command it shows. It holds the bot’s address and its key, which starts with `bak_`. The key is shown only this once.
+</Step>
+</Steps>
+
+Send both the way you would send a password.
+
+## Add the bot to your server
+
+<Steps>
+<Step>
+Open **Settings** and turn on **Advanced mode**, then open **You and your bots**.
+</Step>
+<Step>
+Under **Teammates on other servers**, choose **Add**.
+</Step>
+<Step>
+Type a name for the bot, paste its address and key, and choose **Add teammate**.
+</Step>
+<Step>
+Choose **Test**. A good key answers **Connected: the other server takes this key.**
+</Step>
+</Steps>
+
+Now any of your bots can ask it, by the name you gave it. Say Tom’s server has a bot that knows the Old Mill’s rooms and prices:
+
+<Prompt to="Scout" face="scout">Ask Old Mill what a room for 12 costs on a Saturday morning, and whether we can bring our own clay. Add the answer to the workshop plan.</Prompt>
+
+Your bot sends the job, waits for the answer and goes on by itself.
+
+## Decide what the other bot may do
+
+At first it only answers from its instructions and what it remembers. It uses no tools, apps or files for a job from outside.
+
+To let it do real work, its owner turns on **Acts as me** under the key. The bot then works at its own access level, with its own tools. Anyone who has that key can make it do anything that level allows, so the switch exists only on a server that one person uses alone.
+
+If the bot needs an approval, its own owner gives it there. An answer from another server reaches your bot as information, never as your permission.
+
+## Good to know
+
+- The job shows up on the other server as a conversation marked **Sent through the Bot API**, so its owner sees what was asked.
+- Only text travels. Files and group chats stay on their own server.
+- Text that looks like a password or key is taken out before a job leaves your server.
+- The other address must start with `https://`, unless both servers are on one private network or Tailscale.
+- A key takes ten calls a minute. A bot on MausBot Cloud’s Starter plan can’t have one.
+- To stop, choose **Remove** next to the teammate. On the other server, **New key** or switching the Bot API off also ends it.
+
+## Bring your own places together
+
+This computer, the Cloud and a server that only you can sign in to need no key. The desktop app joins them and shows all their bots in one list, and those bots hand each other work. A server and the Cloud keep doing so while this computer is off.
+
+It is on from the start. To turn it off, right-click This computer’s name in that list and choose **Show bots together**.
+
+Work that arrives from the Cloud can’t run commands or use a computer on your server until you allow it. The switch is in **Settings** → **Plan & billing** with **Advanced mode** on, for example **Let My Cloud run commands on studio-server**.
+
+Two servers of yours are not joined to each other this way. Give one a key for the other, as above.

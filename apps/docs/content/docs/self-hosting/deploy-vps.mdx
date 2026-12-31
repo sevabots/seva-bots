@@ -1,0 +1,331 @@
+---
+title: Install on a server
+description: From an empty Linux server to a working address in about ten minutes.
+---
+
+Rent a small server, point a domain at it, and run one command. MausBot gets an address of its own, and your bots keep working while your computers are off.
+
+## Rent a server
+
+Any provider works, such as Hetzner or DigitalOcean. Choose Ubuntu 24.04 (22.04 works too) and an Intel or AMD processor.
+
+| | At least | For a team |
+|---|---|---|
+| Processor | 2 cores | 4 cores |
+| Memory | 4 GB | 8 GB |
+| Free disk | 20 GB | 80 GB |
+
+Memory decides how many bots can work at the same time. MausBot needs about 1 GB, each bot at work about 700 MB, and each browser it opens about 400 MB. For five bots at once, take 6 GB.
+
+If your provider has a firewall, open ports 80 and 443 in it.
+
+## Point a domain at it
+
+Add this DNS record where you manage your domain. The value is your server’s own IP address.
+
+| Type | Name | Value |
+|---|---|---|
+| A | `maus` | `203.0.113.7` |
+
+For the domain `example.com`, this makes `maus.example.com`. On Cloudflare, set the record to “DNS only”. A new record can take a few minutes to work.
+
+No domain? [A free address](/docs/self-hosting/networking#start-the-server) takes two commands and needs none.
+
+## Run the installer
+
+<Steps>
+<Step>
+On your computer, open a terminal and sign in to the server:
+
+```sh
+ssh root@203.0.113.7
+```
+
+</Step>
+<Step>
+Run this there, with your own domain in it:
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/milind-soni/OpenMausBot/main/deploy/install.sh |
+  sudo sh -s -- --domain maus.example.com
+```
+
+</Step>
+<Step>
+If it offers to install Docker, press Enter.
+</Step>
+</Steps>
+
+It checks the server before it changes anything. If something is missing, a line that starts with `FIX` says what to do. Do that, and run the command again.
+
+A good run ends like this:
+
+```text
+MausBot is running at https://maus.example.com
+
+To sign in as the first admin, open this one-time link in your browser. Anyone who has it can use it, once:
+  Pairing code   7KQ2-M9XD-H4TP   works once, until 11:14 · everything
+  Link           https://maus.example.com/pair#code=7KQ2-M9XD-H4TP
+```
+
+## Open it and connect an AI
+
+<Steps>
+<Step>
+Open the link in your browser and press **Connect**. You are now the server’s admin.
+</Step>
+<Step>
+Choose the AI you already pay for and sign in. ChatGPT gives you a code to type on OpenAI’s page. Claude’s page gives you a code to paste back. If MausBot doesn’t ask for an AI, open **Settings** → **AI**.
+</Step>
+<Step>
+Give it a job, and close your laptop:
+
+<Prompt to="MausBot" face="mausbot">In ten minutes, write a short welcome note for my spring workshop. I’m closing my laptop now.</Prompt>
+</Step>
+</Steps>
+
+When you open the address again, the note is there.
+
+The link works for ten minutes. To make a new one, run this on the server:
+
+```sh
+sudo /opt/openmausbot/openmausbot pair
+```
+
+Next, [connect your other computers and your phone, or invite people](/docs/self-hosting/networking#connect-a-computer). Then [set up a backup](/docs/self-hosting/data-and-backups).
+
+## Update
+
+```sh
+sudo /opt/openmausbot/update.sh
+```
+
+This copies your data and starts the new version. If the new version doesn’t work, the old one and your data come back by themselves. It ends with a line like `Updated from 0.1.215 to 0.1.216.`
+
+You can also press **Update server** in the app: open **Settings** and choose your server at the top.
+
+Bots that are working stop during an update, so pick a quiet moment. Update at least every 90 days: the desktop and phone apps are made for servers no older than that.
+
+| To do this | Add |
+|---|---|
+| See what would change | `--check` |
+| Go back to the version and data from before the last update. Everything since then is lost. | `--rollback` |
+| Take one version | `--version 0.1.216` |
+
+## Uninstall
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/milind-soni/OpenMausBot/main/deploy/install.sh |
+  sudo sh -s -- --uninstall
+```
+
+MausBot stops. Your data and settings stay in `/opt/openmausbot`, and the install command brings everything back. To delete them too, run `sudo rm -rf /opt/openmausbot`.
+
+## If something goes wrong
+
+Run the install command again first. It repairs MausBot, and keeps your data and settings.
+
+| Problem | Do this |
+|---|---|
+| The page doesn’t open, or the browser warns about its certificate | Check that the domain points at the server, and that ports 80 and 443 are open. Then run the install command again. |
+| Another website on the server uses port 80 or 443 | Move it, or [install MausBot without Docker](#other-ways-to-install) behind it. |
+| A bot says its AI isn’t signed in | Open **Settings** → **AI** and sign in again. |
+| The log says the data “was written by a newer OpenMausBot” | An older version was started on data a newer one had already used. Nothing was changed. Install the version the message names, or [go back after an update](/docs/self-hosting/data-and-backups#going-back-after-an-update). |
+
+To see which AIs are ready, run `sudo /opt/openmausbot/openmausbot doctor`. To read the log:
+
+```sh
+cd /opt/openmausbot && sudo docker compose logs omb --tail 50
+```
+
+For certificate trouble, write `caddy` in place of `omb`.
+
+## Settings in `.env` [#settings-in-env]
+
+Almost everything is set in the app. These few settings are in the file `/opt/openmausbot/.env`:
+
+| Setting | What it does |
+|---|---|
+| `OMB_SERVER_NAME` | The server’s name in the apps. Without it, your domain. |
+| `OMB_SIGNIN_EMAILS` | Who can sign in by email as an admin, separated by commas |
+| `OMB_SIGNIN_MEMBER_EMAILS` | The same for users, who chat and answer approvals |
+| `OMB_SIGNIN_SMTP_URL`, `OMB_SIGNIN_SMTP_FROM` | [Your own mail server](/docs/self-hosting/networking#let-people-sign-in-by-email) for the sign-in codes |
+| `OMB_MAX_WORKSPACE_BOTS` | The most bots, from 100 (the default) to 10,000 |
+| `OMB_LOOPBACK_TRUST` | `service` makes commands that talk to the running server sign in too, for example `openmausbot pair --token-file FILE` with an admin’s token |
+| `OMB_LICENSE_KEY` | The licence of [the Server plan](/docs/self-hosting/server-plan) |
+| `OMB_PHONE_RELAY` | `1` lets phones connect through MausBot’s relay. First run `sudo /opt/openmausbot/openmausbot account login --relay` once. |
+
+To change one, open the file with `sudo nano /opt/openmausbot/.env`, then run:
+
+```sh
+cd /opt/openmausbot && sudo docker compose up -d
+```
+
+Leave `DOMAIN`, `OMB_IMAGE` and `COMPOSE_FILE` as they are. Other variables don’t reach MausBot from this file: use [`config.json`](/docs/developers/configuration) for those settings.
+
+## What bots can reach
+
+The installer puts bots in a sandbox. A bot can’t read the server’s settings, keys or database, or another bot’s work folder. Its commands reach the public internet, but not your private network or other programs on the server. To open one internal website to them, list it under [`browserEngine.egress.allow`](/docs/developers/configuration#browser).
+
+Bots still share one home folder, where they can read each other’s conversation history, and their browser runs outside the sandbox. So give a sign-in only to people who may see each other’s bots’ work.
+
+**Bots’ sandbox** under **Updates**, on the server’s own page in **Settings**, says whether it is on. An older server gets it when you run the install command again.
+
+## Options and files
+
+<Accordions>
+<Accordion title="Options for the installer">
+
+Add these after `--domain maus.example.com`:
+
+| Option | What it does |
+|---|---|
+| `--check` | Checks the server and changes nothing |
+| `--email ada@example.com` | Lets the first admin sign in with a code by email too |
+| `--install-docker` | Installs Docker without asking |
+| `--dir /srv/mausbot` | Uses another folder than `/opt/openmausbot` |
+| `--no-sandbox` | Runs bots without the sandbox. Only for a server you alone sign in to. |
+
+Put these between `sudo` and `sh`:
+
+| Option | What it does |
+|---|---|
+| `OMB_INSTALL_SKIP_DNS=1` | Skips the domain check, for a server behind a load balancer |
+| `OMB_INSTALL_ALLOW_UNTESTED_OS=1` | Tries a system other than Ubuntu 22.04 or 24.04 |
+| `OMB_INSTALL_IMAGE=ghcr.io/milind-soni/openmausbot:v0.1.216` | Installs that version |
+
+</Accordion>
+<Accordion title="What is on the server">
+
+| Part | What it is |
+|---|---|
+| `/opt/openmausbot/data` | Everything MausBot keeps |
+| `/opt/openmausbot/.env` | Your settings |
+| `/opt/openmausbot/caddy` | The HTTPS certificates |
+| `/opt/openmausbot/openmausbot` | [The command line](/docs/developers/cli) for this server |
+| Containers `omb` and `caddy` | MausBot, and Caddy for HTTPS. They start by themselves after a reboot. |
+| Ports 80 and 443 | The only ports MausBot opens |
+
+The installer writes `compose.yaml` and `Caddyfile` again each time, so don’t change them.
+
+</Accordion>
+</Accordions>
+
+## Other ways to install
+
+These don’t set up the sandbox. Use them on a machine that only you sign in to.
+
+<Accordions>
+<Accordion title="As a service, without Docker">
+
+For any Linux machine or Mac. You need Node.js 24 or newer. On Ubuntu, this installs it:
+
+```sh
+curl -fsSL https://deb.nodesource.com/setup_24.x | sudo -E bash - && sudo apt-get install -y nodejs
+```
+
+First [start MausBot once](/docs/self-hosting/networking#start-the-server) with the way in you want, and stop it with Ctrl+C. Then make it a service, with the same option:
+
+```sh
+npx openmausbot service install --tunnel
+```
+
+It prints two or three commands. Run them, and MausBot is on now and after every restart. For a link to sign in with, run `npx openmausbot pair`.
+
+| To do this | On Linux |
+|---|---|
+| Read the log | `journalctl -u openmausbot -f` |
+| Give bots a browser | `sudo -H npx --yes openmausbot browser install --with-deps`, then `npx openmausbot browser install` |
+| Update | `npx openmausbot@latest service install --tunnel`, the commands it prints, then `sudo systemctl restart openmausbot` |
+| Remove | `npx openmausbot service uninstall`, then the commands it prints |
+
+On a Mac, it starts when you sign in, and its log is `~/.openmausbot/logs/service.log`. On Windows, let Task Scheduler run `npx openmausbot serve --tunnel` at startup.
+
+</Accordion>
+<Accordion title="If the bots’ browser says “No usable sandbox”">
+
+Ubuntu 24.04 blocks the sandbox of a browser it doesn’t know. This happens only without Docker. Don’t turn the protection off: make a copy of the browser that only root can change, and allow that one.
+
+```sh
+chrome=$(ls -d ~/.agent-browser/browsers/chrome-[0-9]* | sort -V | tail -n 1)
+test -x "$chrome/chrome" || echo "No browser here. Run: npx openmausbot browser install"
+sudo rm -rf /opt/openmausbot-browser
+sudo cp -R "$chrome" /opt/openmausbot-browser
+sudo chown -R root:root /opt/openmausbot-browser
+sudo chmod -R go-w /opt/openmausbot-browser
+sudo tee /etc/apparmor.d/openmausbot-chrome >/dev/null <<'EOF'
+abi <abi/4.0>,
+include <tunables/global>
+
+profile openmausbot-chrome /opt/openmausbot-browser/chrome flags=(unconfined) {
+  userns,
+}
+EOF
+sudo apparmor_parser -r /etc/apparmor.d/openmausbot-chrome
+```
+
+Then tell MausBot to use it:
+
+```sh
+sudo mkdir -p /etc/systemd/system/openmausbot.service.d
+sudo tee /etc/systemd/system/openmausbot.service.d/browser.conf >/dev/null <<'EOF'
+[Service]
+Environment=AGENT_BROWSER_EXECUTABLE_PATH=/opt/openmausbot-browser/chrome
+EOF
+sudo systemctl daemon-reload && sudo systemctl restart openmausbot
+```
+
+If you choose Brave in Settings, bots use Brave instead of this copy. To keep them on it, set `OMB_CHROME_PATH` to the same path.
+
+This copy doesn’t update itself. After you install a newer browser, run both again.
+
+</Accordion>
+<Accordion title="Docker by hand, on any Linux or a Raspberry Pi">
+
+You need Docker with Compose, a domain that points at the machine, and ports 80 and 443. A Raspberry Pi 4 or 5 needs a 64-bit system and 4 GB of memory.
+
+```sh
+git clone https://github.com/milind-soni/OpenMausBot && cd OpenMausBot/deploy
+cp .env.example .env
+nano .env
+```
+
+In `.env`, set `DOMAIN` to your domain, and `OMB_IMAGE` to `ghcr.io/milind-soni/openmausbot:` and [the newest version](https://github.com/milind-soni/OpenMausBot/releases/latest), such as `v0.1.216`. Then start it and make a link:
+
+```sh
+docker compose pull omb && docker compose up -d
+docker compose exec omb openmausbot pair
+```
+
+To update, run `git pull && ./update.sh` in the same folder.
+
+</Accordion>
+<Accordion title="Podman">
+
+For Linux with Podman 4.9 or newer. Run these as your own user, without `sudo`. The second makes a link to sign in with:
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/milind-soni/OpenMausBot/main/deploy/podman/install.sh | sh
+podman exec -it openmausbot openmausbot pair
+```
+
+MausBot answers on that machine only. For your local network, write `sh -s -- --lan` in place of `sh`. Behind your own proxy, write `sh -s -- --public-url https://maus.example.com`. To keep MausBot on while you are signed out, run `sudo loginctl enable-linger "$USER"` once.
+
+To update, run `~/.local/share/openmausbot/update.sh`. To read the log, run `journalctl --user -u openmausbot -f`.
+
+Bots share the machine’s network here, so any port a bot opens is open to the outside. Put a firewall in front. This was tested only on Ubuntu 24.04 with an Intel or AMD processor.
+
+</Accordion>
+<Accordion title="Railway, Render, Kubernetes or Cloud Run">
+
+Use the image `ghcr.io/milind-soni/openmausbot` with a version tag such as `v0.1.216`.
+
+- Keep the image’s own entrypoint.
+- Mount a volume at `/data`. Everything MausBot keeps is there.
+- If the platform’s proxy reaches containers over a private network, set `OMB_LAN=1` and send traffic to port 8799.
+- If not, run `openmausbot account login` once in the container’s shell. Then set the start command to `openmausbot serve --tunnel`.
+
+For five bots at work at once, allow 1,024 processes and 6 GB of memory.
+
+</Accordion>
+</Accordions>
