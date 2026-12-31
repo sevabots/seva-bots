@@ -34,7 +34,6 @@ jobs:
           gh release download "$TAG" --repo "$GITHUB_REPOSITORY" -p "SHA256SUMS.txt" -D /tmp/rel/existing || true
           ls -lh /tmp/rel/win /tmp/rel/linux
 
-          # Build combined SHA256SUMS.txt (Mac + Windows + Linux)
           {
             grep "arm64\.dmg" /tmp/rel/existing/SHA256SUMS.txt 2>/dev/null || true
             cat /tmp/rel/win/SHA256SUMS-win-x64.txt
@@ -53,10 +52,12 @@ jobs:
             /tmp/rel/linux/SHA256SUMS-ubuntu-x64.txt \
             /tmp/rel/SHA256SUMS.txt
 
-          gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" \
-            --notes "Free and open-source Seva Bots desktop app (Apache-2.0, with NOTICE). Includes **Sky Dive (Fast Hands)** and **Orbit** voice call enabled by default, Punjabi UI, Live Build, and zero upstream analytics.
+          printf '%s\n' \
+            'Free and open-source Seva Bots desktop app (Apache-2.0, with NOTICE). Includes **Sky Dive (Fast Hands)** and **Orbit** voice call enabled by default, Punjabi UI, Live Build, and zero upstream analytics.' \
+            '' \
+            '- **macOS (Apple Silicon M1+):** `SevaBots-0.1.223-arm64.dmg` (signed, verified)' \
+            '- **Windows (x64):** `SevaBots-0.1.223-setup.exe` (NSIS installer) and `SevaBots-0.1.223-x64.zip`' \
+            '- **Linux (x64):** `SevaBots-0.1.223-amd64.deb` (Ubuntu/Debian), `SevaBots-0.1.223-x86_64.AppImage`, and `SevaBots-0.1.223-x86_64.rpm`' \
+            '- **Checksums:** `SHA256SUMS.txt`' > /tmp/rel/NOTES.md
 
-- **macOS (Apple Silicon M1+):** \`SevaBots-0.1.223-arm64.dmg\` (signed, verified)
-- **Windows (x64):** \`SevaBots-0.1.223-setup.exe\` (NSIS installer) and \`SevaBots-0.1.223-x64.zip\`
-- **Linux (x64):** \`SevaBots-0.1.223-amd64.deb\` (Ubuntu/Debian), \`SevaBots-0.1.223-x86_64.AppImage\`, and \`SevaBots-0.1.223-x86_64.rpm\`
-- **Checksums:** \`SHA256SUMS.txt\`"
+          gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" --notes-file /tmp/rel/NOTES.md
