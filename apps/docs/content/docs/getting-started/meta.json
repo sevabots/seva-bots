@@ -1,0 +1,10 @@
+{
+  "title": "Start here",
+  "defaultOpen": true,
+  "pages": [
+    "installation",
+    "quickstart",
+    "how-it-works",
+    "move-from-grok-bot"
+  ]
+}

@@ -1,0 +1,38 @@
+import { homedir } from "node:os";
+import { join } from "node:path";
+
+/** How this CLI was started, so every command it prints can be pasted as is: `pnpm omb` in a
+ * checkout, the Docker image's `docker compose exec omb sevabots` (OMB_CLI_PREFIX), or plain `sevabots`. */
+export function cliPrefix(env: NodeJS.ProcessEnv = process.env, script = process.argv[1] ?? ""): string {
+  const fixed = env.OMB_CLI_PREFIX?.trim();
+  if (fixed) return fixed;
+  if (env.npm_lifecycle_event === "omb") return "pnpm omb";
+  // npm 7+ runs an `npx` package from its cache's `_npx` folder (npm_command=exec alone also marks `npx vitest`).
+  if (/[\\/]_npx[\\/]/.test(script)) return "sevabots";
+  return "sevabots";
+}
+
+/** The command that makes a sign-in link on this server's own machine. `docker compose` finds the server only from its
+ * folder, which is the installer's here, as in the licence card's command. */
+export function pairCommand(env?: NodeJS.ProcessEnv, script?: string): string {
+  const command = cliCommand("pair", env, script);
+  return command.startsWith("docker compose ") ? `cd /opt/openmausbot && sudo ${command}` : command;
+}
+
+/** `sevabots <rest>` the way this CLI was started. */
+export function cliCommand(rest: string, env?: NodeJS.ProcessEnv, script?: string): string {
+  return `${cliPrefix(env, script)} ${rest}`;
+}
+
+function shellWord(text: string, platform: NodeJS.Platform): string {
+  // cmd and PowerShell read a backslash as itself, also between quotes, and no Windows path holds a double quote.
+  if (platform === "win32") return /^[\w.~:\\/-]+$/.test(text) ? text : `"${text}"`;
+  return /^[\w./:-]+$/.test(text) ? text : `'${text.replaceAll("'", "'\\''")}'`;
+}
+
+/** Writes a command for the server on this port and data folder, to be pasted as it is; without a name, the one that starts it. */
+export function commandFor({ port, dataDir }: { port: number; dataDir: string }, platform = process.platform): (name?: string) => string {
+  const at = port === 8899 ? "" : ` --port ${port}`;
+  const folder = dataDir === join(homedir(), ".sevabots") ? "" : ` --data-dir ${shellWord(dataDir, platform)}`;
+  return (name) => `${cliPrefix()}${name ? ` ${name}` : ""}${at}${!name || /^(?:setup|service install)\b/.test(name) ? folder : ""}`;
+}

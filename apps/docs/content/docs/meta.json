@@ -1,0 +1,19 @@
+{
+  "title": "Guide",
+  "root": true,
+  "pages": [
+    "index",
+    "getting-started",
+    "bots",
+    "automations",
+    "connected-apps",
+    "providers",
+    "computers",
+    "cloud",
+    "mobile/index",
+    "customize",
+    "security",
+    "troubleshooting",
+    "changelog/index"
+  ]
+}

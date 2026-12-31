@@ -1,0 +1,83 @@
+---
+title: Install MausBot
+description: Download the app, open it, and connect an AI you already have.
+---
+
+MausBot is a free app for Mac, Windows and Linux. Your bots also need an AI to think with: a plan you already pay for, such as Claude or ChatGPT, or a free model.
+
+## Download the app
+
+<Tabs items={['Mac', 'Windows', 'Linux']}>
+<Tab value="Mac">
+
+1. Download MausBot for [Apple silicon](https://github.com/milind-soni/OpenMausBot/releases/latest/download/OpenMausBot.dmg) or [Intel](https://github.com/milind-soni/OpenMausBot/releases/latest/download/OpenMausBot-intel.dmg).
+2. Open the file and drag OpenMausBot into Applications.
+3. Open it from Applications.
+
+You need macOS 12 or later. To see which Mac you have, choose “About This Mac” in the Apple menu. “Chip” means Apple silicon, and “Processor” means Intel.
+
+With Homebrew instead:
+
+```bash
+brew tap milind-soni/openmausbot https://github.com/milind-soni/OpenMausBot.git
+brew install --cask milind-soni/openmausbot/openmausbot
+```
+
+</Tab>
+<Tab value="Windows">
+
+1. Download [the installer](https://github.com/milind-soni/OpenMausBot/releases/latest/download/OpenMausBot-setup.exe) and open it.
+2. Windows warns about an unknown publisher, because the installer isn’t signed yet. If you used the link above, choose “More info”, then “Run anyway”.
+3. MausBot opens when it’s installed. Later, find OpenMausBot in the Start menu.
+
+You need 64-bit Windows 10 or later.
+
+</Tab>
+<Tab value="Linux">
+
+On Ubuntu 24.04, download [the `.deb` file](https://github.com/milind-soni/OpenMausBot/releases/latest/download/OpenMausBot-amd64.deb), and run this in the folder you saved it to:
+
+```bash
+sudo apt install ./OpenMausBot-amd64.deb
+```
+
+Then open OpenMausBot from your apps.
+
+On Fedora, install [the `.rpm` file](https://github.com/milind-soni/OpenMausBot/releases/latest/download/OpenMausBot-x86_64.rpm) with `sudo dnf install ./OpenMausBot-x86_64.rpm`. Elsewhere, download [the AppImage](https://github.com/milind-soni/OpenMausBot/releases/latest/download/OpenMausBot.AppImage), run `chmod +x OpenMausBot.AppImage`, and open it. You need a 64-bit Intel or AMD processor.
+
+</Tab>
+</Tabs>
+
+## Connect an AI
+
+If Claude Code, Codex or another AI already works on this computer, MausBot finds it and opens the chat. Otherwise it asks you to connect one.
+
+<Shot name="welcome" alt="Welcome to MausBot, with a button each for Claude, ChatGPT and OpenCode" />
+
+| If you have | Choose |
+|---|---|
+| A Claude or ChatGPT plan | Its button on this screen |
+| No plan | The OpenCode button. Its free models need no account. |
+| Grok, GitHub Copilot, Google or another account | **Other ways to connect** |
+| An API key, or a model on your own computer | **Other ways to connect** |
+
+You sign in on the AI’s own website, so MausBot never sees your password. For Claude, a Terminal window opens first and takes you there. When the AI answers a short test message, the chat opens and MausBot says hello.
+
+<Shot name="connect-ai" alt="Connect an AI: Claude, ChatGPT and OpenCode first, with the other AIs listed below" />
+
+[Choose an AI](/docs/providers) compares them all. To add another one later, open **Settings** → **AI**.
+
+## Bring what you already have
+
+- From Grok Bot: [move your bots, routines and chats](/docs/getting-started/move-from-grok-bot).
+- From Claude Code, Codex, Cursor and others: open **Settings** → **Import & export** → **From your AI apps**. It copies in their skills and tools, and leaves the tools switched off until you want them.
+
+## Keep it up to date
+
+On a Mac or Windows PC, MausBot updates itself when you are away and no bot is working. To update at once, or on Linux, click the blue arrow at the bottom of the sidebar, then **Restart to update**. Your bots and chats stay as they are.
+
+## Install it another way
+
+- [On a server](/docs/self-hosting), so your bots keep working when your laptop is closed.
+- [From a terminal](/docs/developers/cli), without the app.
+- [From the source code](/docs/developers/contributing).

@@ -1,0 +1,85 @@
+---
+title: Move from Grok Bot
+description: Bring your bots, chats and routines across in one go.
+---
+
+Your Grok Bot bots come over with their instructions, skills, memories, routines and chats. It takes a few minutes, and nothing changes in Grok Bot.
+
+## Move all your bots
+
+Use the [MausBot app](/docs/getting-started/installation) on the computer where you use Grok Bot.
+
+<Steps>
+<Step>
+Open **Settings** → **Import & export**. Beside **Move from Grok Bot**, click **Start**.
+</Step>
+<Step>
+Click **Get the link**, then **Copy the link**.
+</Step>
+<Step>
+In Grok Bot, open “Connect apps” and choose “Add a custom connector”. Name it MausBot, paste the link as the “Server URL”, and choose “Add plugin”.
+</Step>
+<Step>
+Back in MausBot, click **Add the MausBot bot in Grok Bot**, then send that bot this:
+
+<Prompt>Move all my bots to MausBot, with their pages and files.</Prompt>
+</Step>
+<Step>
+MausBot shows which bots arrived. Click **Use these**, check what comes over, then click **Import**.
+</Step>
+</Steps>
+
+<Shot name="move" alt="Move from Grok Bot, in the Import and export settings" />
+
+Keep the link private: anyone who has it can send bots and tasks to your MausBot. To end it, click **Turn off** beside **MausBot MCP** on the same page.
+
+## Move without the link
+
+In a browser and on [MausBot Cloud](/docs/cloud), your bots write their setup down instead. Chats, pages and files don’t come this way.
+
+<Steps>
+<Step>
+Click **Copy the message** and send it to your bot in Grok Bot. For several bots, send **Copy the message for all Bots** to any one of them.
+</Step>
+<Step>
+Paste the bot’s whole reply into MausBot, or click **Choose a file** and pick the file it made.
+</Step>
+<Step>
+Click **Continue**, check what comes over, then click **Import**.
+</Step>
+</Steps>
+
+## What comes over
+
+| In Grok Bot | In MausBot |
+|---|---|
+| Instructions, skills, memories | The same, in a new bot with the same name. |
+| Routines | The same, paused, in **Automations**. One that starts on an event, such as an email, becomes a note in the bot’s memory. |
+| Chat | A conversation called “Chat from Grok Bot”. |
+| Pages and files | A conversation called “Pages from Grok Bot”, and the bot’s folder. |
+| Work in progress | A note on where each job stands and what comes next. |
+
+Passwords, app sign-ins and group chats stay behind. So does the model: here you [choose the AI](/docs/providers) yourself.
+
+## Finish the move
+
+1. Turn each routine off in Grok Bot, then on in MausBot. Otherwise it runs twice.
+2. [Connect the apps](/docs/connected-apps) your bots use.
+3. If a routine became a note, ask the bot to set it up again:
+
+<Prompt>Set up the event routines in your Grok Bot notes.</Prompt>
+
+<Accordions>
+<Accordion title="If something goes wrong">
+
+| MausBot says | What to do |
+|---|---|
+| “That doesn’t look like what your Bot writes” | Copy its whole reply, or choose the file it made. |
+| “Your Bot’s reply looks cut off” | Ask it to send that part again, in smaller pieces. Save every part as a file, and choose them all at once. |
+| “This has passwords or keys in it” | Ask it to write everything again without them. |
+| “No chat came over” | Move the bot on the computer where you use Grok Bot. It needs the same name there. |
+| “A safety check keeps these skills off” | [Read the skill](/docs/bots/skills), then switch it on if you trust it. |
+| “Already here” | The bot moved before, so it isn’t added twice. To start over, delete it here first. |
+
+</Accordion>
+</Accordions>

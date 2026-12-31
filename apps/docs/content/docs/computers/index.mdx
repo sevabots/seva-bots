@@ -1,0 +1,66 @@
+---
+title: Where bots work
+description: Your computer, a browser, or a desktop of the bot’s own.
+---
+
+Some jobs need a screen: a website to click through, or an app such as PowerPoint. A bot can use yours, or one of its own. Every bot starts on **Let it choose**, which picks the place that suits the job. Most people never change it.
+
+<WhereDemo />
+
+## Compare the places
+
+| Place | What it is | Your files and sign-ins | Cost | With your computer off |
+|---|---|---|---|---|
+| This computer | Your own screen and apps | Yes | None | Stops |
+| [Browser](/docs/computers/browser) | The bot’s own browser | No | None | Stops, except in MausBot Cloud |
+| [Private desktop](/docs/computers/private-desktop) | A second desktop inside your computer | Only folders you share | None, but needs a free app | Stops |
+| [Cloud desktop](/docs/computers/cloud-desktop) | A desktop on the internet | No | A paid Boat account, or a MausBot Cloud plan | Stops, except in MausBot Cloud |
+
+A bot can also use a desktop on [a server you rent](/docs/computers/byo-vps), or a real [Android phone](/docs/computers/android).
+
+## When your computer is off
+
+Bots run inside MausBot. When MausBot is on your computer, quitting it or closing the laptop stops every bot. That includes one with a cloud desktop: the desktop is still there, with nobody at the keyboard.
+
+To keep bots going, run MausBot itself somewhere that stays on: [MausBot Cloud](/docs/cloud) or [a server of your own](/docs/self-hosting).
+
+## Change where a bot works
+
+<Steps>
+<Step>
+Click the bot’s picture at the top of its chat, then the gear.
+</Step>
+<Step>
+Open **Where Vera works** and pick a place. It counts from your next message.
+</Step>
+</Steps>
+
+If that place isn’t ready, the chat says why. The bot doesn’t go and work somewhere else.
+
+<Shot name="where-it-works" alt="Where Vera works, with Let it choose, This Mac, Browser, Cloud desktop and Private desktop" />
+
+For one job, say it in the message:
+
+<Prompt to="Nib" face="nib">On this computer, open the workshop slides in PowerPoint and save them as a PDF on my desktop.</Prompt>
+
+The place is only the screen. Wherever a bot works, it can still read files and run commands on the computer MausBot runs on, as far as its [access](/docs/bots/approvals) allows.
+
+## Watch, or take over
+
+Click the monitor icon at the top of a chat to see the bot’s screen live. **Take control** gives you its mouse and keyboard. The bot can’t click or type until you hand them back.
+
+## Let bots use this computer
+
+<Tabs items={['Mac', 'Windows', 'Linux']}>
+<Tab value="Mac">
+In System Settings → Privacy & Security, allow MausBot under **Accessibility** and **Screen Recording** (macOS calls it “Screen & System Audio Recording”). Then reopen MausBot. This needs macOS 15 or later.
+</Tab>
+<Tab value="Windows">
+There is nothing to allow. If you see “Screen control isn’t running on this PC”, press **Start screen control**.
+</Tab>
+<Tab value="Linux">
+Click the monitor icon in a chat and press **Enable local control (Beta)**. It needs an Xorg session, such as Ubuntu on Xorg. On Wayland, use a private or cloud desktop. The bot asks you before every action.
+</Tab>
+</Tabs>
+
+A bot on **Let it choose** uses a private or cloud desktop before your screen, if one is ready. Unless it has **Full access**, it asks before it uses your screen. Most of its work happens behind your own windows, but some steps borrow your mouse or the front window for a moment.

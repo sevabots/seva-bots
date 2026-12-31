@@ -1,0 +1,26 @@
+<!doctype html><meta charset="utf-8"><title>Sky Dive thought box</title>
+<style>
+html,body{margin:0;height:100%;background:transparent;overflow:hidden;font:13px -apple-system,"Noto Sans Gurmukhi","Gurmukhi Sangam MN",sans-serif}
+#box{position:fixed;left:0;top:0;max-width:260px;padding:6px 10px;border-radius:10px;color:#fff;background:rgba(24,28,38,.88);
+ box-shadow:0 2px 10px rgba(0,0,0,.35);opacity:0;transition:opacity .25s;pointer-events:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#box.on{opacity:1}#box.wait{background:rgba(150,90,10,.92)}#box.stop{background:rgba(140,30,30,.92)}#box.done{background:rgba(20,100,60,.92)}
+#n{opacity:.7;margin-right:6px}
+#ring{position:fixed;width:28px;height:28px;margin:-14px 0 0 -14px;border:2px solid #4da3ff;border-radius:50%;opacity:0;pointer-events:none}
+#ring.go{animation:p .5s ease-out}@keyframes p{from{opacity:1;transform:scale(.4)}to{opacity:0;transform:scale(1.6)}}
+</style><div id="box"><span id="n"></span><span id="t"></span></div><div id="ring"></div>
+<script>
+// Native side calls: skyMsg({...}) for a message, skyCursor(x,y) ~30 times a second. Nothing here takes input.
+var box=document.getElementById('box'),ring=document.getElementById('ring'),tm=null,cx=40,cy=40;
+function place(){var w=box.offsetWidth,h=box.offsetHeight,x=cx+18,y=cy+22;
+ if(x+w>innerWidth-4)x=cx-w-12; if(y+h>innerHeight-4)y=cy-h-12; x=Math.max(4,x); y=Math.max(4,y);
+ box.style.transform='translate('+x+'px,'+y+'px)'}
+function skyCursor(x,y){cx=x;cy=y;place()}
+function skyMsg(m){
+ if(m.t==='off'){box.className='';return}
+ if(m.t==='ring'){ring.style.left=m.x+'px';ring.style.top=m.y+'px';ring.className='';void ring.offsetWidth;ring.className='go';return}
+ if(m.t!=='box')return;
+ document.getElementById('n').textContent=m.of>1?(m.n+'/'+m.of):'';
+ document.getElementById('t').textContent=m.text||'';   // textContent only: never HTML
+ box.className='on '+(m.state==='run'?'':m.state);place();clearTimeout(tm);
+ if(m.state==='done'||m.state==='stop')tm=setTimeout(function(){box.className=''},m.state==='done'?1800:4000)}
+</script>
