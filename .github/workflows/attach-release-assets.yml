@@ -1,0 +1,62 @@
+name: Attach Artifacts to Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: "Source workflow run ID"
+        required: true
+        type: string
+      tag:
+        description: "Target release tag (e.g. v0.1.223)"
+        required: true
+        type: string
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  attach:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Download artifacts and attach to release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_ID: ${{ inputs.run_id }}
+          TAG: ${{ inputs.tag }}
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/rel/win /tmp/rel/linux /tmp/rel/existing
+          gh run download "$RUN_ID" --repo "$GITHUB_REPOSITORY" -n sevabots-windows-x64 -D /tmp/rel/win
+          gh run download "$RUN_ID" --repo "$GITHUB_REPOSITORY" -n sevabots-linux-x64 -D /tmp/rel/linux
+          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" -p "SHA256SUMS.txt" -D /tmp/rel/existing || true
+          ls -lh /tmp/rel/win /tmp/rel/linux
+
+          # Build combined SHA256SUMS.txt (Mac + Windows + Linux)
+          {
+            grep "arm64\.dmg" /tmp/rel/existing/SHA256SUMS.txt 2>/dev/null || true
+            cat /tmp/rel/win/SHA256SUMS-win-x64.txt
+            cat /tmp/rel/linux/SHA256SUMS-ubuntu-x64.txt
+          } > /tmp/rel/SHA256SUMS.txt
+          cat /tmp/rel/SHA256SUMS.txt
+
+          gh release upload "$TAG" --repo "$GITHUB_REPOSITORY" --clobber \
+            /tmp/rel/win/SevaBots-*-setup.exe \
+            /tmp/rel/win/SevaBots-*-x64.zip \
+            /tmp/rel/win/latest.yml \
+            /tmp/rel/win/SHA256SUMS-win-x64.txt \
+            /tmp/rel/linux/SevaBots-*-amd64.deb \
+            /tmp/rel/linux/SevaBots-*-x86_64.AppImage \
+            /tmp/rel/linux/SevaBots-*-x86_64.rpm \
+            /tmp/rel/linux/SHA256SUMS-ubuntu-x64.txt \
+            /tmp/rel/SHA256SUMS.txt
+
+          gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" \
+            --notes "Free and open-source Seva Bots desktop app (Apache-2.0, with NOTICE). Includes **Sky Dive (Fast Hands)** and **Orbit** voice call enabled by default, Punjabi UI, Live Build, and zero upstream analytics.
+
+- **macOS (Apple Silicon M1+):** \`SevaBots-0.1.223-arm64.dmg\` (signed, verified)
+- **Windows (x64):** \`SevaBots-0.1.223-setup.exe\` (NSIS installer) and \`SevaBots-0.1.223-x64.zip\`
+- **Linux (x64):** \`SevaBots-0.1.223-amd64.deb\` (Ubuntu/Debian), \`SevaBots-0.1.223-x86_64.AppImage\`, and \`SevaBots-0.1.223-x86_64.rpm\`
+- **Checksums:** \`SHA256SUMS.txt\`"
